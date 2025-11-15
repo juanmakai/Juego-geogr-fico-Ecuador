@@ -1,0 +1,47 @@
+import matplotlib
+matplotlib.use('TkAgg')
+
+import geopandas as gpd
+import matplotlib.pyplot as plt
+from shapely.geometry import Point
+import random
+
+# Ruta absoluta a tu archivo shapefile (ajústala si es necesario)
+ruta = r"D:\DATOS\Documents\Territorio de Datos\2025\Aplicaciones\LIMITE_PROVINCIAL_CONALI_CNE_2022\LIMITE_PROVINCIAL_CONALI_CNE_2022.shp"
+
+# Cargar el shapefile
+gdf = gpd.read_file(ruta)
+
+# Elegir una provincia al azar
+provincia_objetivo = random.choice(gdf["PROVINCIA"].unique())
+
+# Obtener el polígono combinado de esa provincia
+poligono_correcto = gdf[gdf["PROVINCIA"] == provincia_objetivo].geometry.unary_union
+
+print(f"¿Dónde está la provincia de {provincia_objetivo}? Haz clic en el mapa.")
+
+# Crear la figura y el eje
+fig, ax = plt.subplots(figsize=(8, 10))
+gdf.plot(ax=ax, edgecolor='black', facecolor='lightgray')
+
+# Función para manejar el evento del clic
+def on_click(event):
+    if event.xdata is None or event.ydata is None:
+        print("Haz clic dentro del área del mapa.")
+        return
+    punto = Point(event.xdata, event.ydata)
+    if poligono_correcto.contains(punto):
+        print("✅ ¡Correcto!")
+        ax.set_title("✅ ¡Correcto!", color='green', fontsize=16)
+    else:
+        print("❌ Incorrecto.")
+        ax.set_title("❌ Incorrecto", color='red', fontsize=16)
+    fig.canvas.draw()
+
+# Conectar el evento de clic con la función
+fig.canvas.mpl_connect('button_press_event', on_click)
+
+# Ajustar detalles del gráfico
+ax.set_axis_off()
+plt.title(f"Haz clic en: {provincia_objetivo}", fontsize=18)
+plt.show()
